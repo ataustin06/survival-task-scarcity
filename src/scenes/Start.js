@@ -31,7 +31,7 @@ export default class Start extends Phaser.Scene {
             gameId: gameId,
             qualtricsId: qualtricsId,
             condition: 'insufficiency',
-            gameVersion: 'insufficiency_english_gini_8_piece_v19_neutral_instructions_20261123_confirmed_save_counter_20261123_priority_wording_20261123_rule_disaster_20261123_forced_choice_20261123_personal_two_options_20261123_apple_refinement_20261123_v1_approved_baskets_candidate_20261123_v1_proportion_refine_20261123_v2_phone_back_20261123_v1_instruction_split_20261130_equal_prompt_20261130_generic_fruit_20261203_survival_eat_20261203',
+            gameVersion: 'insufficiency_english_gini_8_piece_v19_neutral_instructions_20261123_confirmed_save_counter_20261123_priority_wording_20261123_rule_disaster_20261123_forced_choice_20261123_personal_two_options_20261123_apple_refinement_20261123_v1_approved_baskets_candidate_20261123_v1_proportion_refine_20261123_v2_phone_back_20261123_v1_instruction_split_20261130_equal_prompt_20261130_generic_fruit_20261203_survival_eat_20261203_tree_exact_20261205',
             gameStartTime: new Date().toISOString(),
             gameEndTime: null,
             totalDurationMs: null,
@@ -242,6 +242,7 @@ export default class Start extends Phaser.Scene {
                     this.foodCounts[avatar.personLabel] = count;
                     if (count) this.addFoodToBasket(avatar, count);
                 });
+                this.updateTreeFruitVisibility();
                 const selected = this.avatars.find(avatar => avatar.personLabel === collection.selected);
                 if (selected) this.selectAvatar(selected);
                 this.showFoodCollectionNextButtonIfReady();
@@ -763,172 +764,58 @@ export default class Start extends Phaser.Scene {
         this.avatars.push(personC, personB, personA);
     }
     drawTree() {
-        const trunkColor = 7029798;
-        const branchColor = 5911839;
-        const branches = [
-            {
-                x: 1038,
-                y: 330,
-                width: 145,
-                height: 12,
-                angle: 33
-            },
-            {
-                x: 1132,
-                y: 330,
-                width: 148,
-                height: 11,
-                angle: -30
-            },
-            {
-                x: 1000,
-                y: 282,
-                width: 97,
-                height: 8,
-                angle: 58
-            },
-            {
-                x: 1025,
-                y: 287,
-                width: 90,
-                height: 7,
-                angle: 78
-            },
-            {
-                x: 1060,
-                y: 290,
-                width: 120,
-                height: 7,
-                angle: 70
-            },
-            {
-                x: 1110,
-                y: 285,
-                width: 115,
-                height: 7,
-                angle: -70
-            },
-            {
-                x: 1145,
-                y: 285,
-                width: 92,
-                height: 7,
-                angle: -78
-            },
-            {
-                x: 1170,
-                y: 285,
-                width: 90,
-                height: 8,
-                angle: -58
-            },
-            {
-                x: 967,
-                y: 245,
-                width: 42,
-                height: 6,
-                angle: 28
-            },
-            {
-                x: 1008,
-                y: 229,
-                width: 40,
-                height: 5,
-                angle: 60
-            },
-            {
-                x: 1035,
-                y: 235,
-                width: 37,
-                height: 5,
-                angle: 50
-            },
-            {
-                x: 1069,
-                y: 275,
-                width: 33,
-                height: 6,
-                angle: -50
-            },
-            {
-                x: 1105,
-                y: 255,
-                width: 38,
-                height: 6,
-                angle: 60
-            },
-            {
-                x: 1133,
-                y: 236,
-                width: 36,
-                height: 6,
-                angle: -50
-            },
-            {
-                x: 1165,
-                y: 239,
-                width: 39,
-                height: 5,
-                angle: -40
-            },
-            {
-                x: 1205,
-                y: 253,
-                width: 42,
-                height: 6,
-                angle: -28
-            }
-        ];
-        branches.forEach(branch => {
-            const branchShape = this.add.rectangle(branch.x, branch.y, branch.width, branch.height, branchColor);
-            branchShape.setAngle(branch.angle);
-            this.addGameObject(branchShape);
+        // The tree's shape and foliage are the same in every condition. Only
+        // the pieces of food collected in this task differ.
+        const woodColor = 9132587;
+        this.addGameObject(this.add.rectangle(1085, 390, 50, 145, woodColor));
+        [
+            [1038, 330, 115, 10, 40],
+            [1132, 330, 125, 10, -30],
+            [1062, 280, 110, 7, 67],
+            [1108, 280, 110, 7, -67]
+        ].forEach(([x, y, width, height, angle]) => {
+            const branch = this.add.rectangle(x, y, width, height, woodColor);
+            branch.setAngle(angle);
+            this.addGameObject(branch);
         });
-        const trunk = this.add.rectangle(1085, 400, 44, 165, trunkColor);
-        trunk.setAngle(-2);
-        trunk.setDepth(5);
-        this.addGameObject(trunk);
-        const splitCover = this.add.circle(1085, 332, 13, trunkColor);
-        splitCover.setDepth(6);
-        this.addGameObject(splitCover);
-        // Tree fruit is illustrative; basket totals come from getFixedFoodCounts().
+        [
+            [1042, 229, 100, 66, 2062894],
+            [1128, 221, 128, 72, 2329141],
+            [1015, 275, 82, 72, 3119930],
+            [1153, 283, 90, 80, 3976520]
+        ].forEach(([x, y, width, height, color]) => {
+            this.addGameObject(this.add.ellipse(x, y, width, height, color));
+        });
+
+        // Every prefix is spread across the canopy so that, as food is
+        // collected, the remaining pieces stay separated and visible.
         const fruitPositions = [
-            {
-                x: 965,
-                y: 262
-            },
-            {
-                x: 1002,
-                y: 324
-            },
-            {
-                x: 1050,
-                y: 354
-            },
-            {
-                x: 1098,
-                y: 262
-            },
-            {
-                x: 1168,
-                y: 325
-            },
-            {
-                x: 1170,
-                y: 255
-            }
+            [1004, 275], [1178, 213], [1136, 309], [1082, 207], [1016, 213],
+            [1184, 273], [1130, 243], [1052, 249], [1130, 195], [1040, 291],
+            [1094, 243], [1172, 309], [1148, 273], [1046, 207], [1010, 243],
+            [1118, 279], [1112, 219], [1148, 219], [1160, 243], [1064, 225],
+            [1034, 231], [1028, 261], [1016, 297], [1160, 201], [992, 255],
+            [1166, 285], [986, 285], [1100, 201], [1088, 225], [1070, 243]
         ];
-        fruitPositions.forEach(position => {
-            const fruit = this.createTreeApple(position.x, position.y, branches, branchColor);
-            fruit.setDepth(8);
-            this.addGameObject(fruit);
-        });
+        this.treeFruitObjects = fruitPositions.slice(0, this.getFixedFoodCounts().total)
+            .map(([x, y]) => this.addGameObject(
+                this.createFoodFruit(x, y, this.collectionFruitScale()).setDepth(8)
+            ));
+
         const treeClickZone = this.add.zone(1085, 305, 340, 380);
         treeClickZone.setInteractive({ useHandCursor: true });
         treeClickZone.on('pointerdown', () => {
             this.collectFoodFromTree();
         });
         this.addGameObject(treeClickZone);
+    }
+    updateTreeFruitVisibility() {
+        const collected = ['Person A', 'Person B', 'Person C']
+            .reduce((sum, person) => sum + (this.foodCounts[person] || 0), 0);
+        const remaining = Math.max(0, this.getFixedFoodCounts().total - collected);
+        (this.treeFruitObjects || []).forEach((fruit, index) => {
+            fruit.setVisible(index < remaining);
+        });
     }
     createBasket(x, y, scale) {
         const basket = this.add.container(x, y);
@@ -1071,6 +958,7 @@ export default class Start extends Phaser.Scene {
             this.foodCounts[person] = fixedFood.personC;
             this.gameData.treeFruitCollected.personC = fixedFood.personC;
             this.addFoodToBasket(this.selectedAvatar, fixedFood.personC);
+            this.updateTreeFruitVisibility();
             this.showFoodCollectionNextButtonIfReady();
             return;
         }
@@ -1082,6 +970,7 @@ export default class Start extends Phaser.Scene {
             this.foodCounts[person] = fixedFood.personB;
             this.gameData.treeFruitCollected.personB = fixedFood.personB;
             this.addFoodToBasket(this.selectedAvatar, fixedFood.personB);
+            this.updateTreeFruitVisibility();
             this.showFoodCollectionNextButtonIfReady();
             return;
         }
@@ -1093,6 +982,7 @@ export default class Start extends Phaser.Scene {
             this.foodCounts[person] = fixedFood.personA;
             this.gameData.treeFruitCollected.personA = fixedFood.personA;
             this.addFoodToBasket(this.selectedAvatar, fixedFood.personA);
+            this.updateTreeFruitVisibility();
             this.showFoodCollectionNextButtonIfReady();
         }
     }
